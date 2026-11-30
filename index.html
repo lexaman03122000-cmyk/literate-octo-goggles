@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Проверь себя: история локомотивов</title><style>body{margin:0;background:#fff}</style></head><body>
+<!-- Интерактив для лонгрида: карточки для запоминания + тест. Вставить в блок T123 (HTML-код) Tilda целиком. -->
+<div id="lk-app">
+<style>
+#lk-app{--bg:#ffffff;--fg:#1f2430;--muted:#6b7280;--line:#d9dde5;--acc:#b4412b;--acc2:#2f5d62;--ok:#2e7d32;--bad:#c62828;--card:#f6f3ee;
+  font-family:Georgia,'Times New Roman',serif;color:var(--fg);max-width:760px;margin:0 auto;padding:8px 16px 24px;box-sizing:border-box}
+#lk-app *{box-sizing:border-box}
+#lk-app h3{font-size:28px;margin:0 0 6px}
+#lk-app .lk-sub{color:var(--muted);margin:0 0 18px;font-size:16px}
+#lk-app .lk-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+#lk-app .lk-tab,#lk-app .lk-btn{font:inherit;font-size:16px;padding:10px 16px;border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:8px;cursor:pointer}
+#lk-app .lk-tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+#lk-app .lk-btn.main{background:var(--acc2);border-color:var(--acc2);color:#fff}
+#lk-app .lk-btn:disabled{opacity:.45;cursor:default}
+#lk-app .lk-panel[hidden]{display:none}
+#lk-app .lk-flip{perspective:1000px;margin-bottom:14px}
+#lk-app .lk-card{position:relative;min-height:210px;cursor:pointer;transform-style:preserve-3d;transition:transform .5s}
+#lk-app .lk-card.on{transform:rotateY(180deg)}
+#lk-app .lk-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);border-radius:12px;background:var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:21px;line-height:1.4}
+#lk-app .lk-back{transform:rotateY(180deg);background:#eef3f2;font-size:18px}
+#lk-app .lk-hint{font-size:13px;color:var(--muted);margin-top:10px}
+#lk-app .lk-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#lk-app .lk-count{color:var(--muted);font-size:15px}
+#lk-app .lk-q{font-size:21px;line-height:1.4;margin:0 0 14px}
+#lk-app .lk-opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;padding:12px 14px;margin:0 0 8px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:var(--fg)}
+#lk-app .lk-opt:hover:not(:disabled){border-color:var(--acc2)}
+#lk-app .lk-opt.ok{border-color:var(--ok);background:#e8f5e9}
+#lk-app .lk-opt.bad{border-color:var(--bad);background:#fdecea}
+#lk-app .lk-exp{margin:12px 0;padding:12px 14px;background:var(--card);border-radius:8px;font-size:16px;line-height:1.45}
+#lk-app .lk-bar{height:6px;background:var(--line);border-radius:3px;margin-bottom:16px;overflow:hidden}
+#lk-app .lk-bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+#lk-app .lk-res{font-size:42px;margin:6px 0}
+@media (max-width:480px){#lk-app h3{font-size:24px}#lk-app .lk-face{font-size:18px}#lk-app .lk-back{font-size:16px}}
+</style>
+
+<h3>Проверь себя</h3>
+<p class="lk-sub">Повтори главное из лонгрида: сначала карточки, потом тест.</p>
+
+<div class="lk-tabs" role="tablist">
+  <button class="lk-tab" role="tab" id="lk-t1" aria-selected="true" aria-controls="lk-p1">Карточки</button>
+  <button class="lk-tab" role="tab" id="lk-t2" aria-selected="false" aria-controls="lk-p2">Тест</button>
+</div>
+
+<div class="lk-panel" id="lk-p1" role="tabpanel">
+  <div class="lk-flip"><div class="lk-card" id="lk-card" tabindex="0" role="button" aria-label="Перевернуть карточку">
+    <div class="lk-face" id="lk-front"></div><div class="lk-face lk-back" id="lk-back"></div></div></div>
+  <div class="lk-hint">Нажми на карточку, чтобы увидеть ответ.</div>
+  <div class="lk-row" style="margin-top:14px">
+    <button class="lk-btn" id="lk-prev">← Назад</button>
+    <span class="lk-count" id="lk-cnt"></span>
+    <button class="lk-btn" id="lk-next">Дальше →</button>
+  </div>
+  <div style="margin-top:12px"><button class="lk-btn" id="lk-shuf">Перемешать</button></div>
+</div>
+
+<div class="lk-panel" id="lk-p2" role="tabpanel" hidden>
+  <div id="lk-quiz"></div>
+</div>
+
+<script>
+(function(){
+var cards=[
+ ["Кто получил патент на паровоз в 1804 году?","Ричард Тревитик, английский инженер. 1804 год считается годом рождения паровоза."],
+ ["Когда и где построен первый русский паровоз?","В 1833 году на Выйском заводе Нижнетагильских заводов. Построили его Ефим и Мирон Черепановы."],
+ ["Какой паровоз первым ездил за счёт сцепления гладких колёс с гладкими рельсами?","«Пыхтящий Билли» (1813 год, Уильям Гедли). «Бленкинсоп» (1812) ходил по зубчатой рейке."],
+ ["Какая ширина колеи принята в России?","1524 мм (в Европе — 1435 мм). Решение связывают с Николаем I."],
+ ["Какой КПД у паровоза?","Крайне низкий: 5–9 %, даже у последних паровозов."],
+ ["Как назывался первый в мире магистральный тепловоз, пригодный для работы?","Юэл001 (позже Ээл2), построен в 1924 году под руководством Юрия Ломоносова."],
+ ["Какую схему передачи использовали первые тепловозы?","Электрическую (система Вард-Леонардо): дизель вращает генератор, ток идёт на тяговые двигатели."],
+ ["Чем электровоз лучше паровоза и тепловоза?","Экологичнее (нет выбросов при работе), мощнее при тех же габаритах, выше КПД, проще управление."],
+ ["Главный недостаток электровоза?","Нужна дорогая инфраструктура: контактная сеть и тяговые подстанции."],
+ ["Где и когда открылась первая в мире высокоскоростная магистраль?","Япония, линия Токайдо (Токио — Осака), 1 октября 1964 года."],
+ ["Когда «Сапсан» начал регулярные рейсы?","В конце 2009 года, по маршруту Москва — Санкт-Петербург."],
+ ["Какой рекорд скорости у паровоза?","202,58 км/ч — «Mallard» (Великобритания), 3 июля 1938 года."]
+];
+var order=cards.map(function(_,i){return i}),pos=0;
+var $=function(id){return document.getElementById(id)};
+function show(){var c=cards[order[pos]];$('lk-front').textContent=c[0];$('lk-back').textContent=c[1];
+ $('lk-card').classList.remove('on');$('lk-cnt').textContent=(pos+1)+' / '+cards.length;
+ $('lk-prev').disabled=pos===0;$('lk-next').disabled=pos===cards.length-1}
+$('lk-card').onclick=function(){this.classList.toggle('on')};
+$('lk-card').onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();this.classList.toggle('on')}};
+$('lk-prev').onclick=function(){if(pos>0){pos--;show()}};
+$('lk-next').onclick=function(){if(pos<cards.length-1){pos++;show()}};
+$('lk-shuf').onclick=function(){for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=order[i];order[i]=order[j];order[j]=t}pos=0;show()};
+
+var qs=[
+ {q:"Кто в 1804 году получил патент на первый паровоз?",o:["Джордж Стефенсон","Ричард Тревитик","Уильям Гедли","Ефим Черепанов"],a:1,e:"Ричард Тревитик построил паровоз «Pen-y-Darren»; 1804 год считается годом рождения паровоза."},
+ {q:"Где построили первый русский паровоз?",o:["В Санкт-Петербурге, на Александровском заводе","В Коломне","На Выйском заводе в Нижнем Тагиле","В Брянске"],a:2,e:"Черепановы построили его в 1833 году на Выйском заводе, входившем в Нижнетагильские заводы."},
+ {q:"Какой КПД был у паровозов?",o:["5–9 %","25–30 %","50 %","Около 90 %"],a:0,e:"Паровоз терял много энергии в котле и паровой машине, поэтому его КПД не превышал 5–9 %."},
+ {q:"Какой тепловоз считается первым магистральным, пригодным для практической работы?",o:["ТЭП70","ВЛ10","Юэл001 (Ээл2)","«Сапсан»"],a:2,e:"Юэл001 построили в 1924 году под руководством Юрия Ломоносова; он получил обозначение Ээл2."},
+ {q:"Что является главным недостатком электровоза?",o:["Большие выбросы дыма","Нужна дорогая инфраструктура: контактная сеть и подстанции","Он не может возить грузы","Слабая мощность"],a:1,e:"Электровоз получает ток из контактной сети, поэтому линию нужно электрифицировать. Это дорого."},
+ {q:"Где открылась первая в мире высокоскоростная магистраль?",o:["Франция, 1981","Германия, 1936","Китай, 2008","Япония, 1964"],a:3,e:"Линия Токайдо между Токио и Осакой открылась 1 октября 1964 года."},
+ {q:"Когда «Сапсан» начал регулярную эксплуатацию в России?",o:["В 1991 году","В конце 2009 года","В 2017 году","В 1964 году"],a:1,e:"Регулярные рейсы «Сапсана» начались в конце 2009 года."},
+ {q:"Какая колея принята на российских железных дорогах?",o:["1435 мм","1067 мм","1524 мм","1000 мм"],a:2,e:"В России колея 1524 мм, в большинстве стран Европы — 1435 мм."}
+];
+var qi=0,score=0,locked=false;
+function render(){var box=$('lk-quiz');box.innerHTML='';
+ if(qi>=qs.length){var pct=Math.round(score/qs.length*100);
+  var msg=score>=7?'Отлично! Ты хорошо запомнил материал.':score>=5?'Хороший результат. Загляни в карточки, чтобы повторить.':'Стоит перечитать лонгрид и пройти карточки ещё раз.';
+  box.innerHTML='<div class="lk-res">'+score+' / '+qs.length+'</div><p class="lk-q">'+msg+'</p>';
+  var b=document.createElement('button');b.className='lk-btn main';b.textContent='Пройти ещё раз';b.onclick=function(){qi=0;score=0;render()};box.appendChild(b);return}
+ var q=qs[qi];locked=false;
+ var bar=document.createElement('div');bar.className='lk-bar';bar.innerHTML='<i style="width:'+(qi/qs.length*100)+'%"></i>';box.appendChild(bar);
+ var c=document.createElement('div');c.className='lk-count';c.textContent='Вопрос '+(qi+1)+' из '+qs.length;box.appendChild(c);
+ var p=document.createElement('p');p.className='lk-q';p.textContent=q.q;box.appendChild(p);
+ var btns=[];
+ q.o.forEach(function(t,i){var b=document.createElement('button');b.className='lk-opt';b.textContent=t;btns.push(b);
+  b.onclick=function(){if(locked)return;locked=true;btns.forEach(function(x){x.disabled=true});
+   if(i===q.a){b.classList.add('ok');score++}else{b.classList.add('bad');btns[q.a].classList.add('ok')}
+   var e=document.createElement('div');e.className='lk-exp';e.textContent=(i===q.a?'Верно. ':'Не совсем. ')+q.e;box.appendChild(e);
+   var n=document.createElement('button');n.className='lk-btn main';n.textContent=qi===qs.length-1?'Показать результат':'Следующий вопрос';
+   n.onclick=function(){qi++;render()};box.appendChild(n)};
+  box.appendChild(b)})}
+function tab(n){[1,2].forEach(function(i){var s=i===n;$('lk-t'+i).setAttribute('aria-selected',s);$('lk-p'+i).hidden=!s})}
+$('lk-t1').onclick=function(){tab(1)};$('lk-t2').onclick=function(){tab(2)};
+show();render();
+})();
+</script>
+</div>
+
+</body></html>
